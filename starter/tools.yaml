@@ -1,0 +1,31 @@
+sources:
+  # Cloud SQL for MySQL instance that holds Betty's Bird Boutique product catalog.
+  # Connection details come from environment variables so no secrets are stored here.
+  bettys_bird_boutique_db:
+    kind: mysql
+    host: ${MYSQL_HOST}
+    port: ${MYSQL_PORT}
+    database: betty
+    user: ${MYSQL_USER}
+    password: ${MYSQL_PASSWORD}
+
+tools:
+  get-product-price:
+    kind: mysql-sql
+    source: bettys_bird_boutique_db
+    description: >
+      Looks up the price of products sold at Betty's Bird Boutique.
+      Matches any product whose name contains the given text (case-insensitive),
+      so a partial name such as "seed" or "feeder" can return several products.
+      Returns the product name and its price in US dollars.
+      Returns no rows if the store does not carry a matching product.
+    parameters:
+      - name: product_name
+        type: string
+        description: >
+          The full or partial name of the product to look up, for example
+          "Bird Feeder", "seed" or "millet".
+    statement: |
+      SELECT product_name, price
+      FROM products
+      WHERE product_name LIKE CONCAT('%', ?, '%');
